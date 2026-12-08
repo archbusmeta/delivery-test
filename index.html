@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <title>배달가유</title>
 <meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="#1b1f24">
@@ -14,12 +14,38 @@
 <style>
 html,body{margin:0;height:100%;background:#1b1f24;font-family:-apple-system,'Noto Sans KR',sans-serif}
 .w{height:100%;display:grid;place-items:center;padding:24px;box-sizing:border-box}
-.c{background:#fff8e8;border:3px solid #1b1f24;border-radius:18px;padding:28px 24px;text-align:center;max-width:320px;box-shadow:0 6px 0 #e8735a}
+.c{background:#fff8e8;border:3px solid #1b1f24;border-radius:18px;padding:28px 24px;text-align:center;width:100%;max-width:320px;box-sizing:border-box;box-shadow:0 6px 0 #e8735a}
 img{width:72px;height:72px;border-radius:16px}
 h1{font-size:20px;margin:14px 0 8px;color:#1b1f24}
-p{margin:0;color:#555;font-size:15px;line-height:1.5}
-</style></head><body><div class="w"><div class="c">
+p{margin:0 0 14px;color:#555;font-size:15px;line-height:1.5}
+input{width:100%;box-sizing:border-box;font-size:24px;letter-spacing:8px;text-align:center;padding:10px;border:2.5px solid #1b1f24;border-radius:12px;background:#fff}
+button{margin-top:12px;width:100%;font-size:18px;font-weight:800;padding:12px;border:2.5px solid #1b1f24;border-radius:12px;background:#e8735a;color:#fff8e8}
+button:disabled{opacity:.6}
+</style></head><body><div class="w"><form class="c" id="f">
 <img src="icon-192.png" alt="">
-<h1>지금은 테스트 시간이 아니에요</h1>
-<p>테스트가 다시 열리면 알려드릴게요.</p>
-</div></div></body></html>
+<h1 id="t">테스트 입장</h1>
+<p id="msg">비밀번호를 입력해 주세요.</p>
+<input id="pw" type="password" inputmode="text" autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="off" maxlength="12">
+<button id="go">입장</button>
+</form></div>
+<script>
+const $=id=>document.getElementById(id);
+try{localStorage.removeItem('dtk');localStorage.removeItem('dtp');}catch(e){}
+async function enter(pw,auto){
+ $('go').disabled=true; $('msg').textContent='확인하는 중…';
+ try{
+  const r=await fetch('game.enc',{cache:'no-store'}); if(!r.ok) throw 0;
+  const b=new Uint8Array(await r.arrayBuffer());
+  const base=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveKey']);
+  const key=await crypto.subtle.deriveKey({name:'PBKDF2',salt:b.slice(0,16),iterations:300000,hash:'SHA-256'},base,{name:'AES-GCM',length:128},false,['decrypt']);
+  const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(16,28)},key,b.slice(28));
+  const html=new TextDecoder().decode(pt);
+  document.open(); document.write(html); document.close();
+ }catch(e){
+  $('go').disabled=false; $('pw').value='';
+  $('msg').textContent='비밀번호가 달라요.';
+ }
+}
+$('f').onsubmit=e=>{e.preventDefault(); const v=$('pw').value.trim(); if(v) enter(v,false);};
+$('pw').focus();
+</script></body></html>
