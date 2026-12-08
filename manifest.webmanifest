@@ -1,7 +1,6 @@
 {
   "name": "배달가유",
   "short_name": "배달가유",
-  "start_url": "./",
   "scope": "./",
   "display": "fullscreen",
   "orientation": "any",

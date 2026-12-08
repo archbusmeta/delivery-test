@@ -22,5 +22,27 @@ p{margin:0;color:#555;font-size:15px;line-height:1.5}
 </style></head><body><div class="w"><div class="c">
 <img src="icon-192.png" alt="">
 <h1>지금은 테스트 시간이 아니에요</h1>
-<p>테스트가 다시 열리면 알려드릴게요.</p>
-</div></div></body></html>
+<p id="msg">초대 링크로만 들어올 수 있어요.</p>
+</div></div><script>
+(async()=>{
+ const msg=t=>{const m=document.getElementById('msg');if(m)m.textContent=t;};
+ let k=(location.hash.match(/k=([\w-]+)/)||[])[1];
+ try{ if(k) localStorage.setItem('dtk',k); else k=localStorage.getItem('dtk'); }catch(e){}
+ if(!k) return;
+ document.querySelector('h1').textContent='불러오는 중…'; msg('잠시만 기다려 주세요.');
+ try{
+  let s=k.replace(/-/g,'+').replace(/_/g,'/'); while(s.length%4) s+='=';
+  const raw=Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+  const key=await crypto.subtle.importKey('raw',raw,'AES-GCM',false,['decrypt']);
+  const r=await fetch('game.enc',{cache:'no-store'}); if(!r.ok) throw 0;
+  const b=new Uint8Array(await r.arrayBuffer());
+  const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(0,12)},key,b.slice(12));
+  const html=new TextDecoder().decode(pt);
+  document.open(); document.write(html); document.close();
+ }catch(e){
+  try{localStorage.removeItem('dtk');}catch(_){}
+  document.querySelector('h1').textContent='지금은 테스트 시간이 아니에요';
+  msg('초대 링크가 닫혔거나 바뀌었어요.');
+ }
+})();
+</script></body></html>
