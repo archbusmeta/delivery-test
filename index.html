@@ -30,7 +30,7 @@ button:disabled{opacity:.6}
 </form></div>
 <script>
 const $=id=>document.getElementById(id);
-try{localStorage.removeItem('dtk');}catch(e){}
+try{localStorage.removeItem('dtk');localStorage.removeItem('dtp');}catch(e){}
 async function enter(pw,auto){
  $('go').disabled=true; $('msg').textContent='확인하는 중…';
  try{
@@ -39,16 +39,13 @@ async function enter(pw,auto){
   const base=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveKey']);
   const key=await crypto.subtle.deriveKey({name:'PBKDF2',salt:b.slice(0,16),iterations:300000,hash:'SHA-256'},base,{name:'AES-GCM',length:128},false,['decrypt']);
   const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(16,28)},key,b.slice(28));
-  try{localStorage.setItem('dtp',pw);}catch(e){}
   const html=new TextDecoder().decode(pt);
   document.open(); document.write(html); document.close();
  }catch(e){
-  try{localStorage.removeItem('dtp');}catch(_){}
   $('go').disabled=false; $('pw').value='';
-  $('msg').textContent=auto?'비밀번호가 바뀌었어요. 다시 입력해 주세요.':'비밀번호가 달라요.';
+  $('msg').textContent='비밀번호가 달라요.';
  }
 }
 $('f').onsubmit=e=>{e.preventDefault(); const v=$('pw').value.trim(); if(v) enter(v,false);};
-let saved=null; try{saved=localStorage.getItem('dtp');}catch(e){}
-if(saved) enter(saved,true);
+$('pw').focus();
 </script></body></html>
